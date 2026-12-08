@@ -1,6 +1,6 @@
 {
   "name": "team-skills",
-  "description": "Shared Claude skills for product owners, packaged as the po-skills plugin.",
+  "description": "Shared team skills: po-skills for product owners in Claude, and dev-skills for developers in Cursor.",
   "owner": {
     "name": "Team Skills maintainers"
   },
@@ -9,6 +9,11 @@
       "name": "po-skills",
       "source": "./plugins/po-skills",
       "description": "Skills that help product owners write and refine Jira stories, including personafy-description and propose-acceptance-criteria."
+    },
+    {
+      "name": "dev-skills",
+      "source": "./plugins/dev-skills",
+      "description": "Shared skills for developers, including jira-to-spec, which turns a Jira story into a spec file from the repo's spec template using Human AC word for word."
     }
   ]
 }

@@ -1,38 +1,55 @@
 # team-skills
 
-Shared Claude skills for product owners. POs use these in Claude chat on claude.ai or in the Claude desktop app, not in a code editor.
+Shared team skills, kept in one repo and installed centrally so everyone on a team uses the same skills instead of their own copies.
 
-The repo works two ways:
+- **po-skills**: skills for product owners. POs use these in Claude chat on claude.ai or in the Claude desktop app, not in a code editor.
+- **dev-skills**: skills for developers, such as `jira-to-spec`. Developers use these in Cursor, installed through a Cursor team marketplace and set to Required so all developers get the same version.
 
-1. **Claude plugin marketplace.** The repo root has `.claude-plugin/marketplace.json`, which lists one plugin, `po-skills`. Anyone can add the repo from **Customize > Plugins > Add > Add marketplace** in Claude, then add `po-skills`. Every skill in the plugin comes with it.
-2. **Per-skill zip upload.** Each skill folder can be zipped and uploaded as a single skill from **Customize > Skills**. The release workflow builds these zips when you push a tag.
+The repo works three ways:
+
+1. **Claude plugin marketplace.** The repo root has `.claude-plugin/marketplace.json`, which lists `po-skills` and `dev-skills`. Anyone can add the repo from **Customize > Plugins > Add > Add marketplace** in Claude, then add `po-skills`. Every skill in the plugin comes with it.
+2. **Cursor team marketplace.** The repo root also has `.cursor-plugin/marketplace.json`, which lists `dev-skills`. A Cursor admin imports the repo from **Dashboard > Plugins & MCPs > Team marketplaces** and sets `dev-skills` to **Required**. See Install for developers.
+3. **Per-skill zip upload.** Each skill folder can be zipped and uploaded as a single skill from **Customize > Skills**. The release workflow builds these zips when you push a tag.
 
 ## Layout
 
 ```
 team-skills/
 ├── .claude-plugin/
-│   └── marketplace.json          # marketplace catalog, lists plugins/po-skills
+│   └── marketplace.json          # Claude marketplace catalog, lists po-skills and dev-skills
+├── .cursor-plugin/
+│   └── marketplace.json          # Cursor team marketplace catalog, lists dev-skills
 ├── .github/workflows/
 │   ├── validate.yml              # PR and main: structure check + claude plugin validate
 │   └── release-skill-zips.yml    # on tag *-v*: zip each skill, attach to a GitHub Release
 ├── plugins/
-│   └── po-skills/
+│   ├── po-skills/
+│   │   ├── .claude-plugin/
+│   │   │   └── plugin.json       # plugin manifest, holds the plugin version
+│   │   ├── README.md             # short plugin summary shown to installers
+│   │   └── skills/
+│   │       ├── personafy-description/
+│   │       │   ├── SKILL.md      # the skill
+│   │       │   └── CHANGELOG.md  # per-skill change history
+│   │       └── propose-acceptance-criteria/
+│   │           ├── SKILL.md
+│   │           └── CHANGELOG.md
+│   └── dev-skills/
 │       ├── .claude-plugin/
 │       │   └── plugin.json       # plugin manifest, holds the plugin version
-│       ├── README.md             # short plugin summary shown to installers
+│       ├── .cursor-plugin/
+│       │   └── plugin.json       # same manifest for Cursor, keep version in sync
+│       ├── README.md             # plugin summary and the jira-to-spec repo config
 │       └── skills/
-│           ├── personafy-description/
-│           │   ├── SKILL.md      # the skill
-│           │   └── CHANGELOG.md  # per-skill change history
-│           └── propose-acceptance-criteria/
+│           └── jira-to-spec/
 │               ├── SKILL.md
 │               └── CHANGELOG.md
 ├── scripts/
 │   └── validate-structure.py     # JSON, frontmatter, folder name, LF, BOM, em dash checks
 ├── tests/
 │   ├── personafy-description.md        # manual test cases for each skill
-│   └── propose-acceptance-criteria.md
+│   ├── propose-acceptance-criteria.md
+│   └── jira-to-spec.md
 ├── .gitattributes                # forces LF
 ├── .gitignore
 └── README.md
@@ -44,12 +61,13 @@ team-skills/
 | :- | :- | :- |
 | `personafy-description` | Interviews the PO about a Jira story and rewrites its description as a persona-based user story. Writes back only after the PO approves. | 1.0.0 |
 | `propose-acceptance-criteria` | Reads a Jira story, asks about gaps, and drafts testable acceptance criteria. Saves to AI Proposed AC only after the PO approves. Never writes Human AC. | 1.0.0 |
+| `jira-to-spec` (dev-skills) | Turns a Jira story into a spec file from the repo's spec template, with Human AC copied word for word and one test row per AC item. Reads project settings from the repo's config. Stops for the dev to approve before committing. | 1.0.0 |
 
 ## Add a skill
 
 1. Create a branch.
-2. Add `plugins/po-skills/skills/<skill-name>/SKILL.md`. The folder name must match the `name` in the SKILL.md frontmatter, and the frontmatter needs both `name` and `description`. Write the description as the situations a PO would be in, so Claude knows when to load it.
-3. Add `plugins/po-skills/skills/<skill-name>/CHANGELOG.md` with a `1.0.0 - YYYY-MM-DD` entry.
+2. Add `plugins/<plugin>/skills/<skill-name>/SKILL.md`, where `<plugin>` is `po-skills` or `dev-skills`. The folder name must match the `name` in the SKILL.md frontmatter, and the frontmatter needs both `name` and `description`. Write the description as the situations a PO or developer would be in, so Claude knows when to load it.
+3. Add `plugins/<plugin>/skills/<skill-name>/CHANGELOG.md` with a `1.0.0 - YYYY-MM-DD` entry.
 4. Add `tests/<skill-name>.md` with 3 or 4 sample prompts and the expected behavior.
 5. Bump the plugin version (see Versioning) and open a PR.
 
@@ -58,7 +76,8 @@ team-skills/
 - Every change goes through a PR with at least one human review. No direct pushes to `main`.
 - The PR validation workflow must pass.
 - The reviewer runs the skill's manual test cases in Claude chat and notes the results in the PR.
-- The PO using the skill owns the outcome. The skill proposes; the PO approves before anything is written to Jira.
+- The person using the skill owns the outcome. The skill proposes; the PO or dev approves before anything is written to Jira or committed.
+- Developers don't copy shared skills into their project repos. Project differences go in the repo's config or docs (see `plugins/dev-skills/README.md`).
 
 ## Install for POs
 
@@ -72,6 +91,22 @@ team-skills/
 
 In chat, type `/` in the message box to pick a skill, or just describe the task (for example "personafy LIAP-1"). The skill needs the Atlassian connector connected in Claude to read and update Jira.
 
+
+## Install for developers (Cursor team marketplace)
+
+Team marketplaces need a Cursor Teams or Enterprise plan (Teams allows one imported team marketplace).
+
+1. Push or merge the changes to the branch the marketplace will track (usually `main`).
+2. In the Cursor dashboard, go to **Dashboard > Plugins & MCPs**.
+3. Under **Team marketplaces**, click **New marketplace**, choose **Import from a repository**, and paste `https://github.com/cmitroka/team-skills`.
+4. Open **Manage marketplace**, use **Add plugins from a repository**, and add **dev-skills**.
+5. Set the installation mode for **dev-skills** to **Required**, so it is installed for everyone and can't be uninstalled.
+6. Under **Marketplace access**, keep the whole team or limit it to the developers' group.
+7. Optionally turn on **Enable auto refresh** so pushes to the tracked branch update the plugin (needs the Cursor GitHub App on the repo). Otherwise click **Refresh** after a change.
+
+Cursor reads `.cursor-plugin/marketplace.json` at the repo root and `plugins/dev-skills/.cursor-plugin/plugin.json`. Claude reads the `.claude-plugin` files. Keep the two `dev-skills` plugin manifests on the same version.
+
+Each project repo needs the jira-to-spec config (`.jira-spec.json` or a `jira-to-spec` section in `AGENTS.md`). See `plugins/dev-skills/README.md`.
 
 ### Zip path (one skill at a time)
 
@@ -92,7 +127,7 @@ On Windows, use Git Bash for these commands, or zip the folder with a tool that 
 
 ## Versioning
 
-- The plugin version lives in `plugins/po-skills/.claude-plugin/plugin.json` (field `version`), starting at `1.0.0`. Marketplace users only get a new copy when this version changes, so bump it on every release.
+- The plugin version lives in `plugins/<plugin>/.claude-plugin/plugin.json` (field `version`), starting at `1.0.0`. For `dev-skills`, bump `plugins/dev-skills/.cursor-plugin/plugin.json` to the same version. Marketplace users only get a new copy when this version changes, so bump it on every release.
 - Each skill has its own `CHANGELOG.md`. Add an entry for every change.
 - Tag releases as `<skill-name>-vX.Y.Z`, for example `personafy-description-v1.1.0`. Pushing the tag builds the skill zips and attaches them to a GitHub Release.
 
@@ -107,6 +142,7 @@ Release steps:
 python3 scripts/validate-structure.py
 claude plugin validate . --strict
 claude plugin validate ./plugins/po-skills --strict
+claude plugin validate ./plugins/dev-skills --strict
 ```
 
 Install the CLI with `npm install -g @anthropic-ai/claude-code`.

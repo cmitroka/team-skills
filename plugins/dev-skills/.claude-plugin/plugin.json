@@ -1,0 +1,10 @@
+{
+  "name": "dev-skills",
+  "displayName": "Dev Skills",
+  "version": "1.0.0",
+  "description": "Shared skills for developers, including jira-to-spec, which turns a Jira story into a spec file from the repo's spec template using Human AC word for word.",
+  "author": {
+    "name": "Team Skills maintainers"
+  },
+  "keywords": ["developer", "jira", "spec", "acceptance-criteria"]
+}
