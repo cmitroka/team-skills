@@ -1,0 +1,14 @@
+{
+  "name": "team-skills",
+  "description": "Shared Claude skills for product owners, packaged as the po-skills plugin.",
+  "owner": {
+    "name": "Team Skills maintainers"
+  },
+  "plugins": [
+    {
+      "name": "po-skills",
+      "source": "./plugins/po-skills",
+      "description": "Skills that help product owners write and refine Jira stories, starting with personafy-description."
+    }
+  ]
+}

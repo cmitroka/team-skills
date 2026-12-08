@@ -1,0 +1,9 @@
+# Release zips built locally
+/dist/
+*.zip
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

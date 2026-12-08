@@ -1,0 +1,63 @@
+name: Release skill zips
+
+on:
+  push:
+    tags:
+      - "*-v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build zips for (for example personafy-description-v1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Resolve tag
+        id: tag
+        run: echo "name=${{ inputs.tag || github.ref_name }}" >> "$GITHUB_OUTPUT"
+
+      - name: Validate structure
+        run: python3 scripts/validate-structure.py
+
+      - name: Zip each skill folder
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          found=0
+          for skill_md in plugins/*/skills/*/SKILL.md; do
+            [ -f "$skill_md" ] || continue
+            skill_dir=$(dirname "$skill_md")
+            parent=$(dirname "$skill_dir")
+            name=$(basename "$skill_dir")
+            # Zip from the parent so the archive top level is <skill>/SKILL.md
+            (cd "$parent" && zip -r "$GITHUB_WORKSPACE/dist/$name.zip" "$name")
+            unzip -l "dist/$name.zip"
+            found=1
+          done
+          if [ "$found" -eq 0 ]; then
+            echo "No skills found under plugins/*/skills/"
+            exit 1
+          fi
+          ls -la dist
+
+      - name: Attach zips to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip --clobber
+          else
+            gh release create "$TAG" dist/*.zip --title "$TAG" --generate-notes --verify-tag
+          fi

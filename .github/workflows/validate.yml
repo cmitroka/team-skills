@@ -1,0 +1,33 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Check JSON, frontmatter, folder names, line endings
+        run: python3 scripts/validate-structure.py
+
+      - name: Install Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Validate marketplace
+        run: claude plugin validate . --strict
+
+      - name: Validate each plugin
+        run: |
+          set -euo pipefail
+          for manifest in plugins/*/.claude-plugin/plugin.json; do
+            claude plugin validate "$(dirname "$(dirname "$manifest")")" --strict
+          done

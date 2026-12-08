@@ -1,0 +1,7 @@
+# Keep LF everywhere, regardless of core.autocrlf on Windows.
+* text=auto eol=lf
+
+# Binary files
+*.zip binary
+*.png binary
+*.jpg binary
