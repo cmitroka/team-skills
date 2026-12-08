@@ -22,13 +22,17 @@ team-skills/
 │       │   └── plugin.json       # plugin manifest, holds the plugin version
 │       ├── README.md             # short plugin summary shown to installers
 │       └── skills/
-│           └── personafy-description/
-│               ├── SKILL.md      # the skill
-│               └── CHANGELOG.md  # per-skill change history
+│           ├── personafy-description/
+│           │   ├── SKILL.md      # the skill
+│           │   └── CHANGELOG.md  # per-skill change history
+│           └── propose-acceptance-criteria/
+│               ├── SKILL.md
+│               └── CHANGELOG.md
 ├── scripts/
 │   └── validate-structure.py     # JSON, frontmatter, folder name, LF, BOM, em dash checks
 ├── tests/
-│   └── personafy-description.md  # manual test cases for the skill
+│   ├── personafy-description.md        # manual test cases for each skill
+│   └── propose-acceptance-criteria.md
 ├── .gitattributes                # forces LF
 ├── .gitignore
 └── README.md
@@ -39,6 +43,7 @@ team-skills/
 | Skill | What it does | Version |
 | :- | :- | :- |
 | `personafy-description` | Interviews the PO about a Jira story and rewrites its description as a persona-based user story. Writes back only after the PO approves. | 1.0.0 |
+| `propose-acceptance-criteria` | Reads a Jira story, asks about gaps, and drafts testable acceptance criteria. Saves to AI Proposed AC only after the PO approves. Never writes Human AC. | 1.0.0 |
 
 ## Add a skill
 
@@ -87,7 +92,7 @@ On Windows, use Git Bash for these commands, or zip the folder with a tool that 
 
 ## Versioning
 
-- The plugin version lives in `plugins/po-skills/plugin.json` (field `version`), starting at `1.0.0`. Marketplace users only get a new copy when this version changes, so bump it on every release.
+- The plugin version lives in `plugins/po-skills/.claude-plugin/plugin.json` (field `version`), starting at `1.0.0`. Marketplace users only get a new copy when this version changes, so bump it on every release.
 - Each skill has its own `CHANGELOG.md`. Add an entry for every change.
 - Tag releases as `<skill-name>-vX.Y.Z`, for example `personafy-description-v1.1.0`. Pushing the tag builds the skill zips and attaches them to a GitHub Release.
 

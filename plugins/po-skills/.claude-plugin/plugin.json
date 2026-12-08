@@ -1,8 +1,8 @@
 {
   "name": "po-skills",
   "displayName": "PO Skills",
-  "version": "1.0.0",
-  "description": "Skills that help product owners write and refine Jira stories, starting with personafy-description.",
+  "version": "1.1.0",
+  "description": "Skills that help product owners write and refine Jira stories, including personafy-description and propose-acceptance-criteria.",
   "author": {
     "name": "Team Skills maintainers"
   },
