@@ -4,13 +4,13 @@
     "name": "Team Skills maintainers"
   },
   "metadata": {
-    "description": "Shared team skills for Cursor: dev-skills (jira-to-spec). Mirrors .claude-plugin/marketplace.json."
+    "description": "Shared team skills for Cursor: dev-skills (jira-to-spec, implement-spec). Mirrors .claude-plugin/marketplace.json."
   },
   "plugins": [
     {
       "name": "dev-skills",
       "source": "./plugins/dev-skills",
-      "description": "Shared skills for developers, including jira-to-spec, which turns a Jira story into a spec file from the repo's spec template using Human AC word for word."
+      "description": "Shared skills for developers, including jira-to-spec, which turns a Jira story into a spec file from the repo's spec template using Human AC word for word, and implement-spec, which implements an approved spec test-first."
     }
   ]
 }
