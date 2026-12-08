@@ -45,7 +45,9 @@ team-skills/
 │               ├── SKILL.md
 │               └── CHANGELOG.md
 ├── scripts/
-│   └── validate-structure.py     # JSON, frontmatter, folder name, LF, BOM, em dash checks
+│   ├── validate-structure.py     # JSON, frontmatter, folder name, LF, BOM, em dash checks
+│   ├── install-dev-skills.ps1   # Windows: link dev-skills into ~/.cursor/skills
+│   └── install-dev-skills.sh    # Mac/Linux: same
 ├── tests/
 │   ├── personafy-description.md        # manual test cases for each skill
 │   ├── propose-acceptance-criteria.md
@@ -107,6 +109,34 @@ Team marketplaces need a Cursor Teams or Enterprise plan (Teams allows one impor
 Cursor reads `.cursor-plugin/marketplace.json` at the repo root and `plugins/dev-skills/.cursor-plugin/plugin.json`. Claude reads the `.claude-plugin` files. Keep the two `dev-skills` plugin manifests on the same version.
 
 Each project repo needs the jira-to-spec config (`.jira-spec.json` or a `jira-to-spec` section in `AGENTS.md`). See `plugins/dev-skills/README.md`.
+
+This applies to both developer install paths below.
+
+## Install for developers without a Cursor team plan
+
+Without a team marketplace, link the dev-skills into your user-level Cursor skills folder, `~/.cursor/skills/`. The scripts create a link to this repo (a directory junction on Windows, a symlink on Mac/Linux), not a copy, so updates are just a `git pull`.
+
+1. Clone the repo once, somewhere permanent:
+   ```bash
+   git clone https://github.com/cmitroka/team-skills.git
+   cd team-skills
+   ```
+2. Run the install script for your OS:
+   - Windows (PowerShell):
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File scripts\install-dev-skills.ps1
+     ```
+   - Mac/Linux:
+     ```bash
+     scripts/install-dev-skills.sh
+     ```
+3. To update, run `git pull` in your team-skills clone. The links point into the repo, so there is nothing to reinstall.
+
+The scripts link every skill under `plugins/dev-skills/skills/`, create `~/.cursor/skills/` if it's missing, and print what they did. They are safe to re-run: if the correct link is already there, they say so. If a real folder or a link to somewhere else already has that name, they warn and skip it without deleting anything. Add `-Force` (Windows) or `--force` (Mac/Linux) to replace it.
+
+To remove the links, run the same script with `-Uninstall` or `--uninstall`. It removes only links that point into this repo and leaves real folders and other links alone.
+
+Note: junctions need the repo on the same drive as your user folder. Don't move or delete your team-skills clone, or the links break.
 
 ### Zip path (one skill at a time)
 
