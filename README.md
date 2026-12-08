@@ -67,8 +67,8 @@ team-skills/
 | :- | :- | :- |
 | `personafy-description` | Interviews the PO about a Jira story and rewrites its description as a persona-based user story. Writes back only after the PO approves. | 1.0.0 |
 | `propose-acceptance-criteria` | Reads a Jira story, asks about gaps, and drafts testable acceptance criteria. Saves to AI Proposed AC only after the PO approves. Never writes Human AC. | 1.0.0 |
-| `jira-to-spec` (dev-skills) | Turns a Jira story into a spec file from the repo's spec template, with Human AC copied word for word and one test row per AC item. Reads project settings from the repo's config. Stops for the dev to approve before committing. | 1.0.0 |
-| `implement-spec` (dev-skills) | Implements an approved, committed spec test-first: writes failing tests for every test plan row, commits them with the results, then writes code until the new tests and the existing suite pass, within a capped number of attempts. Never edits the spec. | 1.0.0 |
+| `jira-to-spec` (dev-skills) | Turns a Jira story into a spec file from the repo's spec template, with Human AC copied word for word and one test row per AC item. Reads project settings from the repo's config. Stops for the dev to approve before committing. | 1.1.0 |
+| `implement-spec` (dev-skills) | Implements an approved, committed spec test-first: writes failing tests for every test plan row, commits them with the results, then writes code until the new tests and the existing suite pass, within a capped number of attempts. Never edits the spec. | 1.1.0 |
 
 ## Add a skill
 

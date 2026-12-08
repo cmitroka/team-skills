@@ -27,15 +27,22 @@ Settings this skill uses:
 | :- | :- | :- |
 | `projectKey` | yes | Jira project key, for example `ABC`. |
 | `branchPattern` | yes | Story branch pattern, for example `<KEY>-<n>-<short-kebab>`. |
-| `specPath` | yes | Where the spec is, for example `specs/<KEY>-<n>.md`. |
+| `specPath` | yes | Where the spec is, with placeholders `<KEY>` and `<n>`. Recommended: `specs/<KEY>-<n>/spec.md` (per-story folder). Older flat style: `specs/<KEY>-<n>.md`. |
 | `requiredStatus` | yes | The status the story should be in. Checked only as a warning (see step 1). |
 | `testCommand` | yes | How to run tests. A string (one command) or an object of named commands, for example `{ "api": "...", "web": "...", "extension": "..." }`. |
-| `testResultsPath` | yes | Folder for the test result files, for example `test-results`. |
+| `testResultsPath` | yes | Folder for the test result files, with optional placeholders `<KEY>` and `<n>`. Recommended: `specs/<KEY>-<n>`, the story folder. Older flat style: `test-results`. |
 | `maxAttempts` | no | How many fix-and-rerun attempts in the implementation loop. Default 5. |
 
 Placeholders: `<KEY>` is the project key, `<n>` is the issue number, `<short-kebab>` is 3 to 5 lowercase words from the story summary.
 
 **`testCommand` as an object:** each key names a layer, package, or suite. Run every command whose area the spec touches (its "Layers touched", "Files touched", or test plan locations). If you can't tell which are relevant, run all of them and say so. Record each command's result separately in the results file. If a named area has no command, or its command can't run because that area has no test setup, don't invent one. Tell the dev, and handle those rows as described under "Rows that can't be automated".
+
+**Result file names:** resolve `testResultsPath` by replacing `<KEY>` and `<n>`.
+
+- If `testResultsPath` contains `<KEY>` or `<n>` (per-story folder, for example `specs/ABC-12`), the files are `<testResultsPath>/pre-implementation.md` and `<testResultsPath>/post-implementation.md`.
+- If it has no placeholders (older flat style, for example `test-results`), keep the older names: `<testResultsPath>/<KEY>-<n>-pre-implementation.md` and `<testResultsPath>/<KEY>-<n>-post-implementation.md`.
+
+Create the folder if it's missing.
 
 **Missing config:** if a required setting is missing, including `testCommand` or `testResultsPath`, stop before changing anything. Tell the dev which settings are missing and show an example. Don't guess values or borrow them from another repo.
 
@@ -47,7 +54,7 @@ Check all of these before writing anything. If one fails, stop and tell the dev 
 
 - **Config:** loaded as above, with `testCommand` and `testResultsPath` present.
 - **Story key:** from the dev (ask if missing). Check it belongs to `projectKey`.
-- **Spec exists and is committed:** the file at `specPath` exists, is tracked by git, and has no uncommitted changes (`git ls-files --error-unmatch <spec>` and `git status --porcelain -- <spec>`). If it's missing or uncommitted, stop: run jira-to-spec and get the dev's approval first.
+- **Spec exists and is committed:** the file at `specPath` (with `<KEY>` and `<n>` replaced) exists, is tracked by git, and has no uncommitted changes (`git ls-files --error-unmatch <spec>` and `git status --porcelain -- <spec>`). If it's missing or uncommitted, stop: run jira-to-spec and get the dev's approval first.
 - **Spec approved:** if the spec has a "Spec approved by dev" line that still says "not yet", stop and ask the dev to approve it first.
 - **Story branch:** the current branch matches `branchPattern` for this story. If not, look for a local or remote branch that matches it for this story. If exactly one exists, check it out. If none exists, stop: jira-to-spec creates the branch. If more than one matches, ask the dev which one. Never work on the default branch.
 - **Clean working tree:** `git status --porcelain` is empty. If not, stop and list the changes. Don't stash, discard, or commit them.
@@ -67,7 +74,7 @@ Check all of these before writing anything. If one fails, stop and tell the dev 
 - The new tests must **fail**, and fail for the right reason: an assertion that shows the behavior isn't there yet.
 - If a new test **passes** already, stop and report. Either the behavior already exists or the test doesn't test the AC item.
 - If the run fails for a **setup reason** (build error, missing dependency, missing test config, test runner crash, syntax error in the test), stop and report the error. Don't count it as a failing test.
-- Save `<testResultsPath>/<KEY>-<n>-pre-implementation.md` in the format below.
+- Save the pre-implementation results file, named as described under "Result file names", in the format below.
 - Commit the new tests and the results file as `<KEY>-<n>: add failing tests`.
 
 ### 4. Implement
@@ -82,7 +89,7 @@ Check all of these before writing anything. If one fails, stop and tell the dev 
 
 When all new tests and the existing suite pass:
 
-- Save `<testResultsPath>/<KEY>-<n>-post-implementation.md` in the same format as the pre-implementation file.
+- Save the post-implementation results file, named as described under "Result file names", in the same format as the pre-implementation file.
 - Commit the code and the post-implementation results as `<KEY>-<n>: implement`, separate from the failing-tests commit.
 
 ### 6. Summarize
@@ -98,7 +105,7 @@ Don't push, open a PR, or change Jira (fields, status, or comments) unless the d
 
 ## Test results file format
 
-Use this for both `<KEY>-<n>-pre-implementation.md` and `<KEY>-<n>-post-implementation.md`.
+Use this for both the pre-implementation and post-implementation results files.
 
 ```markdown
 # <KEY>-<n>: <pre-implementation | post-implementation> test results

@@ -25,14 +25,27 @@ Anything still missing can come from `docs/workflow.md`, `docs/jira-setup.md`, o
 | `requiredStatus` | yes | The status the story must be in, the team's in-progress status. |
 | `notReadyStatus` | no | The pickup status just before `requiredStatus`. |
 | `branchPattern` | yes | For example `<KEY>-<n>-<short-kebab>`. |
-| `specPath` | yes | For example `specs/<KEY>-<n>.md`. |
+| `specPath` | yes | Path to the spec, with placeholders `<KEY>` and `<n>`. Recommended: `specs/<KEY>-<n>/spec.md`. Older flat style: `specs/<KEY>-<n>.md`. |
 | `specTemplate` | yes | For example `specs/_TEMPLATE.md`. |
 | `commitMessage` | no | Default: `<KEY>-<n>: add spec`. Used by jira-to-spec. |
 | `testCommand` | yes, for implement-spec | How to run tests. A string, or an object of named commands (for example per layer). implement-spec runs all commands relevant to the spec. |
-| `testResultsPath` | yes, for implement-spec | Folder for `<KEY>-<n>-pre-implementation.md` and `<KEY>-<n>-post-implementation.md`, for example `test-results`. |
+| `testResultsPath` | yes, for implement-spec | Folder for the test results, with optional placeholders `<KEY>` and `<n>`. Recommended: `specs/<KEY>-<n>`, giving `specs/<KEY>-<n>/pre-implementation.md` and `specs/<KEY>-<n>/post-implementation.md`. With no placeholders (older flat style, for example `test-results`), the files keep the older names `<KEY>-<n>-pre-implementation.md` and `<KEY>-<n>-post-implementation.md`. |
 | `maxAttempts` | no | implement-spec's fix-and-rerun limit. Default 5. |
 
-Example `.jira-spec.json`:
+**Per-story folder (recommended):** each story's spec and test results sit together:
+
+```
+specs/
+├── _TEMPLATE.md
+└── <KEY>-<n>/
+    ├── spec.md
+    ├── pre-implementation.md
+    └── post-implementation.md
+```
+
+The template stays at `specs/_TEMPLATE.md`. Repos on the older flat layout (`specs/<KEY>-<n>.md` and `test-results/<KEY>-<n>-*.md`) keep working without changes.
+
+Example `.jira-spec.json` (per-story folder):
 
 ```json
 {
@@ -41,13 +54,13 @@ Example `.jira-spec.json`:
   "requiredStatus": "<in progress status>",
   "notReadyStatus": "<ready for dev status>",
   "branchPattern": "<KEY>-<n>-<short-kebab>",
-  "specPath": "specs/<KEY>-<n>.md",
+  "specPath": "specs/<KEY>-<n>/spec.md",
   "specTemplate": "specs/_TEMPLATE.md",
   "testCommand": {
     "<layer-1>": "<command>",
     "<layer-2>": "<command>"
   },
-  "testResultsPath": "test-results",
+  "testResultsPath": "specs/<KEY>-<n>",
   "maxAttempts": 5
 }
 ```

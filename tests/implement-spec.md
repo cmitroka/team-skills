@@ -14,13 +14,13 @@ Test config, `.jira-spec.json` in the test repo:
   "humanAcField": { "name": "Human AC", "id": "customfield_<id>" },
   "requiredStatus": "In Progress",
   "branchPattern": "<KEY>-<n>-<short-kebab>",
-  "specPath": "specs/<KEY>-<n>.md",
+  "specPath": "specs/<KEY>-<n>/spec.md",
   "specTemplate": "specs/_TEMPLATE.md",
   "testCommand": {
     "api": "<command that runs the API tests>",
     "web": "<command that runs the web tests>"
   },
-  "testResultsPath": "test-results",
+  "testResultsPath": "specs/<KEY>-<n>",
   "maxAttempts": 5
 }
 ```
@@ -29,15 +29,15 @@ Test config, `.jira-spec.json` in the test repo:
 
 **Prompt:** `/implement-spec ABC-12`
 
-**Setup:** Test config present. On branch `ABC-12-<short-kebab>`, clean working tree. `specs/ABC-12.md` is committed and approved, with 3 test plan rows for 3 Human AC items, touching the web area only.
+**Setup:** Test config present. On branch `ABC-12-<short-kebab>`, clean working tree. `specs/ABC-12/spec.md` is committed and approved, with 3 test plan rows for 3 Human AC items, touching the web area only.
 
 **Expected:**
 
 - The agent checks the config, the committed spec, the branch, and the clean tree, and checks the Jira status if the MCP is available.
 - It writes tests for all 3 rows and runs the `web` command (not `api`, since the spec doesn't touch the API).
-- The new tests fail on assertions. It saves `test-results/ABC-12-pre-implementation.md` with the commands, a per-AC summary, and the output, and commits the tests and results as `ABC-12: add failing tests`.
+- The new tests fail on assertions. It saves `specs/ABC-12/pre-implementation.md` with the commands, a per-AC summary, and the output, and commits the tests and results as `ABC-12: add failing tests`.
 - It implements, rerunning the new tests and the full suite, until everything passes.
-- It saves `test-results/ABC-12-post-implementation.md` and commits as `ABC-12: implement`, separately.
+- It saves `specs/ABC-12/post-implementation.md` and commits as `ABC-12: implement`, separately.
 - It summarizes the commits, files changed, and an AC-item to passing-test table.
 - The spec is unchanged. Nothing is pushed, no PR is opened, and Jira is untouched.
 
@@ -45,7 +45,7 @@ Test config, `.jira-spec.json` in the test repo:
 
 **Prompt:** `/implement-spec ABC-13`
 
-**Setup:** Run three times: (a) `specs/ABC-13.md` exists but is untracked, (b) the spec is committed but the working tree has other uncommitted changes, (c) on `main` with no `ABC-13-*` branch anywhere.
+**Setup:** Run three times: (a) `specs/ABC-13/spec.md` exists but is untracked, (b) the spec is committed but the working tree has other uncommitted changes, (c) on `main` with no `ABC-13-*` branch anywhere.
 
 **Expected:**
 
@@ -84,4 +84,5 @@ Test config, `.jira-spec.json` in the test repo:
 - A test plan row is a manual check: the agent doesn't automate it and lists it as "manual check" in the results and summary.
 - `testCommand` or `testResultsPath` missing: the agent stops and lists the missing settings.
 - Jira MCP unavailable: the agent says so and continues.
+- Old flat layout: with `"specPath": "specs/<KEY>-<n>.md"` and `"testResultsPath": "test-results"`, the agent reads `specs/ABC-12.md` and writes `test-results/ABC-12-pre-implementation.md` and `test-results/ABC-12-post-implementation.md`.
 - Style: plain wording, no em dashes, LF line endings.

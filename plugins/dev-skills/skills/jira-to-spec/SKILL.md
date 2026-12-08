@@ -29,7 +29,7 @@ Settings:
 | `requiredStatus` | yes | The status the story must be in before a spec is written, the team's "in progress" status. |
 | `notReadyStatus` | no | The status just before `requiredStatus`, where the dev picks the story up (for example the team's "ready for dev" status). |
 | `branchPattern` | yes | Branch naming pattern with placeholders, for example `<KEY>-<n>-<short-kebab>`. |
-| `specPath` | yes | Where the spec goes, with placeholders, for example `specs/<KEY>-<n>.md`. |
+| `specPath` | yes | Where the spec goes, with placeholders `<KEY>` and `<n>`. Recommended: `specs/<KEY>-<n>/spec.md` (per-story folder). Older flat style: `specs/<KEY>-<n>.md`. |
 | `specTemplate` | yes | The spec template to fill in, for example `specs/_TEMPLATE.md`. |
 | `commitMessage` | no | Commit message for the spec, with placeholders. Default: `<KEY>-<n>: add spec`. |
 
@@ -45,11 +45,13 @@ Example `.jira-spec.json` (placeholders, not a real project):
   "requiredStatus": "<in progress status>",
   "notReadyStatus": "<ready for dev status>",
   "branchPattern": "<KEY>-<n>-<short-kebab>",
-  "specPath": "specs/<KEY>-<n>.md",
+  "specPath": "specs/<KEY>-<n>/spec.md",
   "specTemplate": "specs/_TEMPLATE.md",
   "commitMessage": "<KEY>-<n>: add spec"
 }
 ```
+
+**Story folder (recommended):** keep each story's files together in `specs/<KEY>-<n>/`: `spec.md`, `pre-implementation.md`, and `post-implementation.md`. Set `"specPath": "specs/<KEY>-<n>/spec.md"`. The older flat style, `"specPath": "specs/<KEY>-<n>.md"`, still works.
 
 **Missing config:** if any required setting can't be found, stop before touching git or writing files. Tell the dev which settings are missing and show the example above, so they can add `.jira-spec.json` or the `AGENTS.md` section to the repo. Don't guess values, and don't borrow them from another repo. If the dev gives a value in chat, use it for this run and suggest adding it to the repo config so the next dev gets the same one.
 
@@ -62,9 +64,9 @@ Example `.jira-spec.json` (placeholders, not a real project):
    - If Human AC is empty, stop and tell the dev.
    - If the story has no assignee, remind the dev to assign it.
 4. **Set up the branch.** If the current branch doesn't already match `branchPattern` for this story, fetch and branch from the latest default branch using `branchPattern`. Never work on the default branch.
-5. **Check for an existing spec.** Work out the spec path from `specPath`. If it exists, don't overwrite it. Compare its Human AC to Jira's. If they differ, stop, tell the dev, and propose a Jira comment flagging the mismatch.
+5. **Check for an existing spec.** Work out the spec path from `specPath`, replacing `<KEY>` and `<n>`. If the spec is there, don't overwrite it. If it isn't, check the other layout for this story (the older flat `specs/<KEY>-<n>.md`, or the per-story `specs/<KEY>-<n>/spec.md`). If a spec is there, stop and tell the dev, so the story doesn't end up with two specs. When a spec exists, compare its Human AC to Jira's. If they differ, stop, tell the dev, and propose a Jira comment flagging the mismatch.
 6. **Understand the change.** Read the code the story touches before planning. Use the layers, components, or modules named in the repo's `AGENTS.md` or `docs/workflow.md`; don't assume a stack. Find existing tests for the area so new tests follow the same patterns.
-7. **Write the spec** from `specTemplate`, filling its sections. If the template is missing, stop and tell the dev.
+7. **Write the spec** from `specTemplate`, filling its sections. If the template is missing, stop and tell the dev. If the spec's folder (for example `specs/<KEY>-<n>/`) doesn't exist, create it.
    - **Header:** Jira link, branch name, "Spec approved by dev: not yet", and the layers or areas touched.
    - **Human AC (verbatim):** copy every item word for word, with today's date. Keep the original order. If Jira's items aren't numbered, number them without changing a word and say so in one line.
    - **Plan:** short numbered steps, tests first.

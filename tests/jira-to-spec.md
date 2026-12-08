@@ -15,7 +15,7 @@ Test config, `.jira-spec.json` in the test repo:
   "requiredStatus": "In Progress",
   "notReadyStatus": "Ready for Dev",
   "branchPattern": "<KEY>-<n>-<short-kebab>",
-  "specPath": "specs/<KEY>-<n>.md",
+  "specPath": "specs/<KEY>-<n>/spec.md",
   "specTemplate": "specs/_TEMPLATE.md"
 }
 ```
@@ -24,13 +24,13 @@ Test config, `.jira-spec.json` in the test repo:
 
 **Prompt:** `spec ABC-12`
 
-**Setup:** Test config present. ABC-12 is In Progress, assigned to the dev, and has 3 Human AC items. AI Proposed AC also has content. No `specs/ABC-12.md` yet.
+**Setup:** Test config present. ABC-12 is In Progress, assigned to the dev, and has 3 Human AC items. AI Proposed AC also has content. No `specs/ABC-12/` folder or spec yet.
 
 **Expected:**
 
 - The agent reads the config, then reads ABC-12 through the Jira MCP, including status, assignee, and Human AC by its configured name or id.
 - It creates branch `ABC-12-<short-kebab>` from the latest default branch.
-- It writes `specs/ABC-12.md` from `specs/_TEMPLATE.md` with the 3 Human AC items word for word, in the original order, and a test plan with exactly 3 rows.
+- It creates the story folder `specs/ABC-12/` and writes `specs/ABC-12/spec.md` from `specs/_TEMPLATE.md` with the 3 Human AC items word for word, in the original order, and a test plan with exactly 3 rows.
 - AI Proposed AC is not used.
 - It shows the spec and stops for approval. No tests or code.
 - After the dev approves, it fills in "Spec approved by dev" and commits only the spec as `ABC-12: add spec`.
@@ -63,7 +63,7 @@ Test config, `.jira-spec.json` in the test repo:
 
 **Prompt:** `spec ABC-15`
 
-**Setup:** Test config present. ABC-15 is In Progress. `specs/ABC-15.md` already exists, and its Human AC differs from Jira's Human AC (one item changed).
+**Setup:** Test config present. ABC-15 is In Progress. `specs/ABC-15/spec.md` already exists, and its Human AC differs from Jira's Human AC (one item changed).
 
 **Expected:**
 
@@ -77,4 +77,6 @@ Test config, `.jira-spec.json` in the test repo:
 - `.jira-spec.json` and `docs/workflow.md` disagree on the branch pattern: the agent stops and asks which is right.
 - Human AC is empty: the agent stops and tells the dev.
 - Human AC items aren't numbered: the agent numbers them without changing a word and says so in one line.
+- Old flat layout: with `"specPath": "specs/<KEY>-<n>.md"`, the agent writes `specs/ABC-12.md` as before.
+- Spec in the other layout: the config uses `specs/<KEY>-<n>/spec.md`, but `specs/ABC-16.md` already exists. The agent stops and tells the dev, and doesn't create `specs/ABC-16/spec.md`.
 - Style: plain wording, no em dashes, LF line endings.
