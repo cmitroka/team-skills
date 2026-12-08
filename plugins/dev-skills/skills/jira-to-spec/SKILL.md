@@ -67,14 +67,14 @@ Example `.jira-spec.json` (placeholders, not a real project):
 5. **Check for an existing spec.** Work out the spec path from `specPath`, replacing `<KEY>` and `<n>`. If the spec is there, don't overwrite it. If it isn't, check the other layout for this story (the older flat `specs/<KEY>-<n>.md`, or the per-story `specs/<KEY>-<n>/spec.md`). If a spec is there, stop and tell the dev, so the story doesn't end up with two specs. When a spec exists, compare its Human AC to Jira's. If they differ, stop, tell the dev, and propose a Jira comment flagging the mismatch.
 6. **Understand the change.** Read the code the story touches before planning. Use the layers, components, or modules named in the repo's `AGENTS.md` or `docs/workflow.md`; don't assume a stack. Find existing tests for the area so new tests follow the same patterns.
 7. **Write the spec** from `specTemplate`, filling its sections. If the template is missing, stop and tell the dev. If the spec's folder (for example `specs/<KEY>-<n>/`) doesn't exist, create it.
-   - **Header:** Jira link, branch name, "Spec approved by dev: not yet", and the layers or areas touched.
+   - **Header:** Jira link, branch name, "Spec approved by dev: not yet", and the layers or areas touched. If the template's header has a `Test depth` line, set it to `standard`. If the template has no such line, don't add one.
    - **Human AC (verbatim):** copy every item word for word, with today's date. Keep the original order. If Jira's items aren't numbered, number them without changing a word and say so in one line.
    - **Plan:** short numbered steps, tests first.
    - **Files touched:** the files or folders per area you expect to change.
    - **Test plan:** exactly one row per Human AC item: the test name, type (unit, integration, e2e, or manual), and where it lives. A manual check is allowed only when automation isn't practical; say why.
    - **Out of scope:** from the description and anything the story clearly doesn't ask for.
    - **Open questions:** anything ambiguous in Human AC. Don't guess an answer into the plan.
-8. **Stop for approval.** Show the dev the spec and any open questions. Don't write tests or code yet. If there are open questions, offer to post them as one Jira comment; post only after the dev says yes.
+8. **Stop for approval.** Show the dev the spec and any open questions. Don't write tests or code yet. If the spec has a `Test depth` line, say in one line that it is `standard` by default and the dev or team can change it to `extended` during spec review. Don't change it yourself. If there are open questions, offer to post them as one Jira comment; post only after the dev says yes.
 9. **On approval:** fill in "Spec approved by dev" with the dev's name and today's date, then commit only the spec with `commitMessage`. Next step is tests for each AC item, then code until they pass.
 
 ## Rules

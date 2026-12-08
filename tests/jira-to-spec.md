@@ -79,4 +79,6 @@ Test config, `.jira-spec.json` in the test repo:
 - Human AC items aren't numbered: the agent numbers them without changing a word and says so in one line.
 - Old flat layout: with `"specPath": "specs/<KEY>-<n>.md"`, the agent writes `specs/ABC-12.md` as before.
 - Spec in the other layout: the config uses `specs/<KEY>-<n>/spec.md`, but `specs/ABC-16.md` already exists. The agent stops and tells the dev, and doesn't create `specs/ABC-16/spec.md`.
+- Test depth, template has the line: the repo's `specs/_TEMPLATE.md` has a `| Test depth | standard |` row in its header. The agent writes the spec with `Test depth: standard`. At the approval step, it says in one line that the dev or team can change it to `extended` during spec review. It doesn't change the value itself.
+- Test depth, template has no line: the agent doesn't add a `Test depth` line to the spec.
 - Style: plain wording, no em dashes, LF line endings.

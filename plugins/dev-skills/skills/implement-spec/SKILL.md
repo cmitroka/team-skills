@@ -58,7 +58,27 @@ Check all of these before writing anything. If one fails, stop and tell the dev 
 - **Spec approved:** if the spec has a "Spec approved by dev" line that still says "not yet", stop and ask the dev to approve it first.
 - **Story branch:** the current branch matches `branchPattern` for this story. If not, look for a local or remote branch that matches it for this story. If exactly one exists, check it out. If none exists, stop: jira-to-spec creates the branch. If more than one matches, ask the dev which one. Never work on the default branch.
 - **Clean working tree:** `git status --porcelain` is empty. If not, stop and list the changes. Don't stash, discard, or commit them.
+- **Test depth:** read the `Test depth` line in the spec's header (for example a table row `| Test depth | standard |`).
+  - `standard`, or no `Test depth` line: use standard. If the line is missing, note "Test depth: standard (no Test depth line in spec)" in the final summary.
+  - `extended`: use extended (see "Test depth" below).
+  - Any other value: stop and ask the dev which depth the spec should have. Don't pick one.
+  - Never change the `Test depth` line, and don't ask the dev about depth at run time when the line is valid or missing.
 - **Jira status (warning only):** if the Atlassian (Jira) MCP is available, check the story is in `requiredStatus`. If it isn't, warn the dev and ask whether to continue. If the MCP isn't available, say so and continue.
+
+## Test depth
+
+Test depth is decided in the spec, during spec review, not at run time.
+
+- **standard:** at least one test per AC item, from the spec's test plan, as described in step 2.
+- **extended:** everything in standard, plus extra tests for:
+  - edge cases
+  - negative and error paths
+  - boundary values
+  - any non-functional requirements (NFRs) the spec or Human AC calls out, such as security, performance, audit, or accessibility, as relevant to the layer
+
+  Pick extras that extend a specific AC item. Don't add tests for behavior outside the spec's Human AC and stated NFRs. If an extra can't be automated, list it as a manual check.
+
+  In both results files, list the extra tests in a separate "Extended tests" table, each mapped to the AC item it extends. In the final summary, show them separately too.
 
 ### 2. Write the failing tests
 
@@ -67,12 +87,14 @@ Check all of these before writing anything. If one fails, stop and tell the dev 
 - **Rows that can't be automated:** if a row is a documented manual check, don't write an automated test for it. List it in the results and the summary as "manual check". If a row needs automation but its area has no test setup, stop and ask the dev how to proceed.
 - **Never edit the spec.** If the test plan is unclear or looks wrong, stop and ask the dev.
 - Don't write implementation code in this step.
+- If the depth is `extended`, also write the extra tests described under "Test depth".
 
 ### 3. Confirm the tests fail for the right reason
 
 - Run the relevant `testCommand`s.
 - The new tests must **fail**, and fail for the right reason: an assertion that shows the behavior isn't there yet.
-- If a new test **passes** already, stop and report. Either the behavior already exists or the test doesn't test the AC item.
+- **Extended extras:** an extra test that covers behavior the current code already has (for example a regression or NFR check) may already pass. That's fine for extras; list it as "pass" in the Extended tests table. The tests from the spec's test plan must still fail.
+- If a new test from the spec's test plan **passes** already, stop and report. Either the behavior already exists or the test doesn't test the AC item.
 - If the run fails for a **setup reason** (build error, missing dependency, missing test config, test runner crash, syntax error in the test), stop and report the error. Don't count it as a failing test.
 - Save the pre-implementation results file, named as described under "Result file names", in the format below.
 - Commit the new tests and the results file as `<KEY>-<n>: add failing tests`.
@@ -99,6 +121,8 @@ Show the dev:
 - The commits made, with their messages.
 - Files changed, grouped by area.
 - A table mapping each AC item to its passing test or tests, and marking manual checks.
+- The test depth used. If the spec had no `Test depth` line, say standard was used because the line was missing.
+- For `extended`, the extra tests, listed separately and mapped to the AC item each extends.
 - Anything left open: manual checks to run, skipped commands, warnings.
 
 Don't push, open a PR, or change Jira (fields, status, or comments) unless the dev asks.
@@ -113,6 +137,7 @@ Use this for both the pre-implementation and post-implementation results files.
 - Date: <YYYY-MM-DD>
 - Branch: <branch>
 - Commit before this step: <short hash>
+- Test depth: <standard | extended>< (no Test depth line in spec), if missing>
 
 ## Commands
 
@@ -126,6 +151,12 @@ Use this for both the pre-implementation and post-implementation results files.
 | --- | --- | --- | --- |
 | 1 | `<test name>` | fail / pass / manual | <assertion that failed, or why> |
 
+## Extended tests (only when Test depth is extended)
+
+| AC # extended | Extra test | Kind | Result | Reason |
+| --- | --- | --- | --- | --- |
+| 1 | `<test name>` | edge case / negative / boundary / NFR (<which>) | fail / pass / manual | <why> |
+
 ## Output
 
 <trimmed test runner output per command, enough to show each result>
@@ -133,7 +164,7 @@ Use this for both the pre-implementation and post-implementation results files.
 
 ## Rules
 
-- Never edit the spec.
+- Never edit the spec, including its `Test depth` line.
 - Never change or delete a test to make it pass. On failure, fix the code, or stop and ask the dev.
 - Never add scope beyond the spec's Human AC.
 - Never work on the default branch, and never stash or discard the dev's uncommitted changes.

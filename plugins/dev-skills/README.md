@@ -65,6 +65,13 @@ Example `.jira-spec.json` (per-story folder):
 }
 ```
 
+## Test depth (in the spec)
+
+The spec can carry a `Test depth` line in its header, for example a table row `| Test depth | standard |`. Allowed values are `standard` and `extended`.
+
+- jira-to-spec sets it to `standard` when the repo's template has the line, and doesn't add it when the template doesn't. During spec review, the dev or team can change it to `extended`.
+- implement-spec reads it from the spec. `standard`, or no line, means at least one test per AC item. `extended` adds edge cases, negative and error paths, boundary values, and checks for NFRs the spec or AC calls out, listed separately in the results. Any other value: it stops and asks. It never changes the line and doesn't ask at run time.
+
 jira-to-spec needs the Atlassian (Jira) MCP connected in the dev's editor to read Jira. implement-spec uses it only to warn if the story isn't in `requiredStatus`, and continues if it's unavailable.
 
 ## Changes

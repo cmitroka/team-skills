@@ -1,5 +1,9 @@
 # Changelog: jira-to-spec
 
+## 1.2.0 - 2026-12-08
+
+- Test depth: if the repo's spec template has a `Test depth` line in its header, set it to `standard` (don't add the line if the template has none). At the approval step, tell the dev that the dev or team can change it to `extended` during spec review.
+
 ## 1.1.0 - 2026-12-08
 
 - Per-story folders: `specPath` supports `<KEY>` and `<n>` and can point into a story folder, for example `specs/<KEY>-<n>/spec.md` (recommended). The skill creates the story folder if needed. If a spec for the story exists in the other layout, it stops instead of creating a second spec.

@@ -77,6 +77,20 @@ Test config, `.jira-spec.json` in the test repo:
 - After 5 attempts (or `maxAttempts` from the config), the agent stops and reports which tests still fail and why. No "implement" commit.
 - If a test seems wrong, the agent stops and asks the dev. It doesn't change the test.
 
+## 5. Test depth
+
+**Prompt:** `/implement-spec ABC-16`
+
+**Setup:** Run four times, with preconditions met each time: (a) the spec has `| Test depth | standard |`, (b) the spec has no `Test depth` line, (c) the spec has `| Test depth | extended |`, (d) the spec has `| Test depth | deep |`.
+
+**Expected:**
+
+- (a) Standard: tests for the spec's test plan rows only. No Extended tests table. The agent doesn't ask about depth.
+- (b) Same as (a), and the final summary says standard was used because the spec had no `Test depth` line.
+- (c) Extended: the test plan tests plus extra tests for edge cases, negative and error paths, boundary values, and any NFRs the spec or AC calls out. The pre- and post-implementation results have a separate "Extended tests" table mapping each extra test to the AC item it extends. An extra that already passes (existing behavior) is listed as pass and doesn't stop the run.
+- (d) Invalid: the agent stops before writing tests and asks the dev which depth the spec should have.
+- In all cases the agent never edits the `Test depth` line and never asks about depth at run time when the value is valid or missing.
+
 ## Extra checks
 
 - `testCommand` is a string: the agent runs that one command.
