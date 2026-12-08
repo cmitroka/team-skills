@@ -44,9 +44,12 @@ team-skills/
 │           ├── jira-to-spec/
 │           │    ├── SKILL.md
 │           │    └── CHANGELOG.md
-│           └── implement-spec/
-│               ├── SKILL.md
-│               └── CHANGELOG.md
+│           ├── implement-spec/
+│           │    ├── SKILL.md
+│           │    └── CHANGELOG.md
+│           └── open-pr/
+│                ├── SKILL.md
+│                └── CHANGELOG.md
 ├── scripts/
 │   ├── validate-structure.py     # JSON, frontmatter, folder name, LF, BOM, em dash checks
 │   ├── install-dev-skills.ps1   # Windows: link dev-skills into ~/.cursor/skills
@@ -55,7 +58,8 @@ team-skills/
 │   ├── personafy-description.md        # manual test cases for each skill
 │   ├── propose-acceptance-criteria.md
 │   ├── jira-to-spec.md
-│   └── implement-spec.md
+│   ├── implement-spec.md
+│   └── open-pr.md
 ├── .gitattributes                # forces LF
 ├── .gitignore
 └── README.md
@@ -69,6 +73,16 @@ team-skills/
 | `propose-acceptance-criteria` | Reads a Jira story, asks about gaps, and drafts testable acceptance criteria. Saves to AI Proposed AC only after the PO approves. Never writes Human AC. | 1.0.0 |
 | `jira-to-spec` (dev-skills) | Turns a Jira story into a spec file from the repo's spec template, with Human AC copied word for word and one test row per AC item. Reads project settings from the repo's config. Stops for the dev to approve before committing. | 1.2.0 |
 | `implement-spec` (dev-skills) | Implements an approved, committed spec test-first: writes failing tests for every test plan row, commits them with the results, then writes code until the new tests and the existing suite pass, within a capped number of attempts. Never edits the spec. | 1.2.0 |
+| `open-pr` (dev-skills) | Opens a PR for a finished story branch, after the dev attests they reviewed, understand, and approve the code, with a summary in their own words and their name. Then checks a clean tree, the story branch, and the tests, pushes, and opens the PR with a Developer attestation section. Never merges or changes Jira. | 1.0.0 |
+
+## Dev flow (dev-skills)
+
+1. `/jira-to-spec`: write the spec from the Jira story.
+2. Human spec review: the dev reviews and approves the spec.
+3. `/implement-spec`: test-first implementation on the story branch.
+4. `/open-pr`: developer attestation, preflight, push, and open the PR.
+
+The open-pr attestation makes the author own the code, but the real enforcement is GitHub branch protection on `main`: require at least 1 approving review, and don't allow the author to approve their own PR. See `plugins/dev-skills/README.md`.
 
 ## Test depth (in the spec)
 

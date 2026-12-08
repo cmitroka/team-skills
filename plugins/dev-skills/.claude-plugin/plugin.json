@@ -1,8 +1,8 @@
 {
   "name": "dev-skills",
   "displayName": "Dev Skills",
-  "version": "1.3.0",
-  "description": "Shared skills for developers, including jira-to-spec, which turns a Jira story into a spec file from the repo's spec template using Human AC word for word, and implement-spec, which implements an approved spec test-first.",
+  "version": "1.4.0",
+  "description": "Shared skills for developers, including jira-to-spec, which turns a Jira story into a spec file from the repo's spec template using Human AC word for word, implement-spec, which implements an approved spec test-first, and open-pr, which opens a PR for a finished story branch after the developer attests they reviewed, understand, and approve the code.",
   "author": {
     "name": "Team Skills maintainers"
   },

@@ -8,9 +8,11 @@ Shared skills for developers. Every developer on the team uses the same skills f
 
 - `implement-spec`: implements an approved, committed spec test-first. It checks the preconditions (spec committed, on the story branch, clean working tree), writes tests for every row of the spec's test plan, and confirms they fail on assertions rather than setup errors. It saves the pre-implementation results and commits the tests as `<KEY>-<n>: add failing tests`. Then it writes code until the new tests and the existing suite pass, within `maxAttempts` (default 5), fixing code rather than tests. It saves the post-implementation results and commits separately as `<KEY>-<n>: implement`, then shows an AC-item to passing-test mapping. It never edits the spec, and it doesn't push, open PRs, or change Jira unless the dev asks.
 
+- `open-pr`: opens a PR for a finished story branch. Its first step is a hard gate: it shows a short summary of the branch diff against the base branch (commits, and files changed by layer), then asks the dev to confirm they reviewed the full diff, understand and can explain every change (including AI-written code), and approve opening the PR and take responsibility for it, plus a 1-2 sentence summary in their own words and their name. A bare "yes" isn't enough, and it never fills in the attestation for the dev. After the gate, it checks the working tree is clean, the branch matches `branchPattern`, and all `testCommand`s pass, then pushes and opens the PR into `baseBranch` (default `main`) with `gh pr create`, or gives the compare URL and body if `gh` isn't available. The PR body uses `.github/pull_request_template.md` if the repo has one, else Summary, Human AC, Changes by layer, Test evidence (links to the pre- and post-implementation results), and the Jira link, plus a Developer attestation section with the dev's summary, name, and date. It never merges, squashes, watches CI, or changes Jira.
+
 ## Repo config for the dev-skills
 
-Both skills share one config. They have no built-in project key, field IDs, status names, or branch pattern. Each repo tells them those in one of two places:
+All three skills share one config. They have no built-in project key, field IDs, status names, or branch pattern. Each repo tells them those in one of two places:
 
 1. `.jira-spec.json` at the repo root (preferred).
 2. A `jira-to-spec` section in `AGENTS.md`: a heading named `jira-to-spec` followed by a fenced `json` block with the same keys.
@@ -31,6 +33,7 @@ Anything still missing can come from `docs/workflow.md`, `docs/jira-setup.md`, o
 | `testCommand` | yes, for implement-spec | How to run tests. A string, or an object of named commands (for example per layer). implement-spec runs all commands relevant to the spec. |
 | `testResultsPath` | yes, for implement-spec | Folder for the test results, with optional placeholders `<KEY>` and `<n>`. Recommended: `specs/<KEY>-<n>`, giving `specs/<KEY>-<n>/pre-implementation.md` and `specs/<KEY>-<n>/post-implementation.md`. With no placeholders (older flat style, for example `test-results`), the files keep the older names `<KEY>-<n>-pre-implementation.md` and `<KEY>-<n>-post-implementation.md`. |
 | `maxAttempts` | no | implement-spec's fix-and-rerun limit. Default 5. |
+| `baseBranch` | no | open-pr's PR target branch. Default `main`. |
 
 **Per-story folder (recommended):** each story's spec and test results sit together:
 
@@ -73,6 +76,15 @@ The spec can carry a `Test depth` line in its header, for example a table row `|
 - implement-spec reads it from the spec. `standard`, or no line, means at least one test per AC item. `extended` adds edge cases, negative and error paths, boundary values, and checks for NFRs the spec or AC calls out, listed separately in the results. Any other value: it stops and asks. It never changes the line and doesn't ask at run time.
 
 jira-to-spec needs the Atlassian (Jira) MCP connected in the dev's editor to read Jira. implement-spec uses it only to warn if the story isn't in `requiredStatus`, and continues if it's unavailable.
+
+## Dev flow
+
+1. `/jira-to-spec`: write the spec from the Jira story.
+2. Human spec review: the dev reviews and approves the spec (and sets `Test depth` if needed).
+3. `/implement-spec`: test-first implementation, committed on the story branch.
+4. `/open-pr`: developer attestation, preflight, push, and open the PR for a second human to review.
+
+**Developer accountability:** the open-pr attestation makes the author own the code, but a skill is only instructions, so it can be skipped by opening a PR another way. The real enforcement is GitHub branch protection on `main`: require at least 1 approving review, and don't allow the author to approve their own PR.
 
 ## Changes
 

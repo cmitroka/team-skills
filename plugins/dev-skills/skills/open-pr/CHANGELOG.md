@@ -1,0 +1,5 @@
+# Changelog: open-pr
+
+## 1.0.0 - 2026-12-08
+
+- Initial version. Opens a PR for a finished story branch, after a developer attestation gate: the dev confirms they reviewed the full diff, understand and can explain every change (including AI-written code), and approve opening the PR and take responsibility for it, and gives a 1-2 sentence summary in their own words and their name. A bare "yes" isn't enough. Then preflight (clean tree, story branch matches `branchPattern`, all `testCommand`s pass, spec exists), push, and open the PR with `gh pr create`, or the compare URL and body if `gh` isn't available. The PR body uses the repo's PR template if present, else Summary, Human AC, Changes by layer, Test evidence (links), Jira link, plus a Developer attestation section. Never merges, squashes, watches CI, or changes Jira. New optional config key `baseBranch` (default `main`).
