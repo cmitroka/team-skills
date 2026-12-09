@@ -53,11 +53,20 @@ Example `.jira-spec.json` (placeholders, not a real project):
 
 **Story folder (recommended):** keep each story's files together in `specs/<KEY>-<n>/`: `spec.md`, `pre-implementation.md`, and `post-implementation.md`. Set `"specPath": "specs/<KEY>-<n>/spec.md"`. The older flat style, `"specPath": "specs/<KEY>-<n>.md"`, still works.
 
-**Missing config:** if any required setting can't be found, stop before touching git or writing files. Tell the dev which settings are missing and show the example above, so they can add `.jira-spec.json` or the `AGENTS.md` section to the repo. Don't guess values, and don't borrow them from another repo. If the dev gives a value in chat, use it for this run and suggest adding it to the repo config so the next dev gets the same one.
+**`.jira-spec.json` on another branch:** if that file is not on the current branch, and `AGENTS.md` and the repo docs still leave a required setting missing, look for the file on other branches before stopping. New branches cut from a default branch that lacks the file hit this every time. If `.jira-spec.json` is already on this branch but a required key is missing, skip this search and stop under Missing config. Don't fill the gap from another branch.
+
+- Search with `git log --all -- .jira-spec.json`. To see which branch, use `git log --all --source --oneline -- .jira-spec.json`, then read a branch tip with `git show <branch>:.jira-spec.json`. Don't check out the other branch. If `git show` fails, that branch doesn't have the file.
+- The default branch is the one `origin/HEAD` points at (`git symbolic-ref --short refs/remotes/origin/HEAD`). If that ref is missing, use `main`. Check it with `git show <default>:.jira-spec.json`.
+- Another branch has the file, and the default branch does not: tell the dev which branch has it, and that it isn't on the default branch yet, so every new branch cut from the default will miss it until that change is merged. Ask whether to use that copy for this run. Don't ask the dev to recreate the file. If more than one branch has it and the copies differ, ask which branch's copy to use. Don't pick one. If the copies match, say so and ask once.
+- The default branch has the file and this branch does not: tell the dev, and ask whether to use the default branch's copy for this run.
+- With the dev's OK, use the copy you read with `git show` for this run only. Don't check the file out, don't write it into the working tree, and don't commit it on the story branch. Reading this file from another branch of this repo is allowed once the dev agrees. Don't borrow values from a different repo.
+- The dev says no, or no branch has the file: stop under Missing config. Don't create `.jira-spec.json` on the story branch.
+
+**Missing config:** if a required setting is still missing, stop before creating a branch, checking out, committing, or writing files. `git log` and `git show` in the search above are read-only. Tell the dev which settings are missing and show the example above, so they can add `.jira-spec.json` or the `AGENTS.md` section to the repo. Don't guess values, and don't borrow them from another repo. If the dev gives a value in chat, use it for this run and suggest adding it to the repo config so the next dev gets the same one. Don't write that file yourself unless the dev asks.
 
 ## Steps
 
-1. **Load the config.** Read the settings above. Stop if a required one is missing.
+1. **Load the config.** Read the settings above. If `.jira-spec.json` is missing on this branch and a required setting is still missing, look for the file on other branches before stopping (see "`.jira-spec.json` on another branch"). Stop if a required setting is still missing after that.
 2. **Read the story.** Get the key from the dev (ask if missing). Check it belongs to `projectKey`; if not, ask before continuing. Use the Atlassian (Jira) MCP to read summary, description, status, assignee, and the **Human AC** field named in `humanAcField` (use the `id` when given). Ignore AI Proposed AC and any other draft AC field; they are not the contract.
 3. **Check it's ready.**
    - Status must be `requiredStatus`. If it's the configured `notReadyStatus`, ask the dev to assign it to themselves and move it first. For any other status, stop and tell the dev the story must be in `requiredStatus` before a spec is written. If it's earlier in the workflow, the AC isn't final.
@@ -75,7 +84,7 @@ Example `.jira-spec.json` (placeholders, not a real project):
    - **Out of scope:** from the description and anything the story clearly doesn't ask for.
    - **Open questions:** anything ambiguous in Human AC. Don't guess an answer into the plan.
 8. **Stop for approval.** Show the dev the spec and any open questions. Don't write tests or code yet. If the spec has a `Test depth` line, say in one line that it is `standard` by default and the dev or team can change it to `extended` during spec review. Don't change it yourself. If there are open questions, offer to post them as one Jira comment; post only after the dev says yes.
-9. **On approval:** fill in "Spec approved by dev" with the dev's name and today's date, then commit only the spec with `commitMessage`. Next step is tests for each AC item, then code until they pass.
+9. **On approval:** fill in "Spec approved by dev" with the dev's name and today's date, then commit only the spec file by explicit path (`git add -- <spec>`, then `git commit` with `commitMessage`). Don't use `git add -A`, `git add .`, or `git commit -a`. Don't commit `.jira-spec.json` or any other file. Next step is tests for each AC item, then code until they pass.
 
 ## Rules
 
@@ -84,5 +93,6 @@ Example `.jira-spec.json` (placeholders, not a real project):
 - Never add scope beyond Human AC. Nice-to-haves go under Out of scope or Open questions.
 - Every Human AC item must have a row in the test plan. No row, no spec.
 - Never overwrite an existing spec.
+- Never check `.jira-spec.json` out from another branch. Read it with `git show` only after the dev agrees, and don't commit it.
 - Keep secrets and personal data out of the spec (API keys, tokens, connection strings, local databases, sample data with real people).
 - LF line endings, no em dashes, plain wording.

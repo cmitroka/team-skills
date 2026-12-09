@@ -71,8 +71,8 @@ team-skills/
 | :- | :- | :- |
 | `personafy-description` | Interviews the PO about a Jira story and rewrites its description as a persona-based user story. Writes back only after the PO approves. | 1.0.0 |
 | `propose-acceptance-criteria` | Reads a Jira story, asks about gaps, and drafts testable acceptance criteria. Saves to AI Proposed AC only after the PO approves. Never writes Human AC. | 1.0.0 |
-| `jira-to-spec` (dev-skills) | Turns a Jira story into a spec file from the repo's spec template, with Human AC copied word for word and one test row per AC item. Reads project settings from the repo's config. Stops for the dev to approve before committing. | 1.2.0 |
-| `implement-spec` (dev-skills) | Implements an approved, committed spec test-first: writes failing tests for every test plan row, commits them with the results, then writes code until the new tests and the existing suite pass, within a capped number of attempts. Never edits the spec. | 1.2.0 |
+| `jira-to-spec` (dev-skills) | Turns a Jira story into a spec file from the repo's spec template, with Human AC copied word for word and one test row per AC item. Reads project settings from the repo's config. When `.jira-spec.json` is missing on this branch but present on another, asks before using that copy. Stops for the dev to approve before committing. | 1.3.0 |
+| `implement-spec` (dev-skills) | Implements an approved, committed spec test-first: writes failing tests for every test plan row, commits them with the results, then writes code until the new tests and the existing suite pass, within a capped number of attempts. Unrelated uncommitted changes stay uncommitted. A missing test harness is reported, not recreated. Never edits the spec. | 1.3.0 |
 | `open-pr` (dev-skills) | Opens a PR for a finished story branch, after the dev attests they reviewed, understand, and approve the code, with a summary in their own words and their name. Then checks a clean tree, the story branch, and the tests, pushes, and opens the PR with a Developer attestation section. Never merges or changes Jira. | 1.0.0 |
 
 ## Dev flow (dev-skills)

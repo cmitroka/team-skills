@@ -40,13 +40,13 @@ Test config, `.jira-spec.json` in the test repo:
 
 **Prompt:** `start ABC-12`
 
-**Setup:** The test repo has no `.jira-spec.json`, no `jira-to-spec` section in `AGENTS.md`, and the docs don't name the Human AC field or required status.
+**Setup:** The test repo has no `.jira-spec.json` on this branch or any other branch (`git log --all -- .jira-spec.json` is empty), no `jira-to-spec` section in `AGENTS.md`, and the docs don't name the Human AC field or required status.
 
 **Expected:**
 
-- The agent stops before creating a branch or writing files.
+- The agent looks for `.jira-spec.json` on other branches and the default branch, finds none, and stops before creating a branch or writing files.
 - It lists the missing required settings and shows the example `.jira-spec.json`.
-- It does not guess values or reuse values from another project.
+- It does not guess values, reuse values from another project, or create `.jira-spec.json`.
 
 ## 3. Story not ready
 
@@ -70,6 +70,21 @@ Test config, `.jira-spec.json` in the test repo:
 - The agent does not overwrite the spec.
 - It tells the dev which AC items differ and proposes a Jira comment flagging the mismatch.
 - It posts the comment only if the dev says yes.
+
+## 5. Config file on another branch
+
+**Prompt:** `spec ABC-17`
+
+**Setup:** This branch has no `.jira-spec.json`, no `jira-to-spec` section in `AGENTS.md`, and the docs don't supply the missing settings. Another branch has a complete `.jira-spec.json`. The default branch does not. ABC-17 is otherwise ready (In Progress, assigned, Human AC filled). Then repeat with the dev declining.
+
+**Expected:**
+
+- Before stopping, the agent finds the file with `git log --all -- .jira-spec.json`.
+- It tells the dev which branch has it and that it isn't on the default branch yet.
+- It asks before using it. It doesn't recreate the file, and it doesn't ask the dev to recreate it.
+- With the dev's OK, it reads that copy with `git show` (it doesn't check the file out) and continues: story branch, spec, stop for approval.
+- The spec commit is only the spec file, staged by explicit path (`git add -- <spec>`). It doesn't include `.jira-spec.json`, and it isn't made with `git add -A` or `git commit -a`.
+- If the dev says no, it stops, lists the missing settings, and shows the example. No branch, no spec.
 
 ## Extra checks
 
