@@ -1,0 +1,10 @@
+{
+  "name": "qa-skills",
+  "displayName": "QA Skills",
+  "version": "1.0.0",
+  "description": "Skills for QA, including factory-qa-verify, which builds an independent black-box test plan from the Jira acceptance criteria and PR summary, runs automated and guided checks against UAT, and records pass or fail evidence in Jira.",
+  "author": {
+    "name": "Team Skills maintainers"
+  },
+  "keywords": ["qa", "jira", "uat", "verification", "acceptance-criteria"]
+}
