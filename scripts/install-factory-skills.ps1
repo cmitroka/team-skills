@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Link the shared qa-skills into your user-level Cursor skills folder (~/.cursor/skills).
+  Link the shared factory-skills into your user-level Cursor skills folder (~/.cursor/skills).
 
 .DESCRIPTION
-  For every skill folder under plugins/qa-skills/skills/ in this repo, creates a directory
+  For every skill folder under plugins/factory-skills/skills/ in this repo, creates a directory
   junction at ~/.cursor/skills/<skill-name> that points to the skill folder in this repo.
   Junctions need no admin rights. Nothing is copied, so a "git pull" in team-skills updates
   the installed skills.
@@ -14,17 +14,17 @@
     skips it. Pass -Force to replace it.
 
 .PARAMETER Uninstall
-  Remove the links in ~/.cursor/skills that point into qa-skills. Real folders and links to
+  Remove the links in ~/.cursor/skills that point into factory-skills. Real folders and links to
   other places are left alone.
 
 .PARAMETER Force
   Replace an existing real folder or a link to somewhere else. A real folder is deleted.
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File scripts\install-qa-skills.ps1
+  powershell -ExecutionPolicy Bypass -File scripts\install-factory-skills.ps1
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File scripts\install-qa-skills.ps1 -Uninstall
+  powershell -ExecutionPolicy Bypass -File scripts\install-factory-skills.ps1 -Uninstall
 #>
 [CmdletBinding()]
 param(
@@ -35,7 +35,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$SkillsSource = Join-Path $RepoRoot 'plugins\qa-skills\skills'
+$SkillsSource = Join-Path $RepoRoot 'plugins\factory-skills\skills'
 $TargetRoot = Join-Path (Join-Path $HOME '.cursor') 'skills'
 
 function Get-FullPath([string]$Path) {
@@ -101,7 +101,7 @@ if ($Uninstall) {
             Write-Host "Removed link: $($entry.FullName) -> $linkTarget"
             $removed++
         } else {
-            Write-Host "Left alone (link not pointing into qa-skills): $($entry.FullName) -> $linkTarget"
+            Write-Host "Left alone (link not pointing into factory-skills): $($entry.FullName) -> $linkTarget"
         }
     }
     Write-Host ""

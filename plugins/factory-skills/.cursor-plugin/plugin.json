@@ -1,0 +1,10 @@
+{
+  "name": "factory-skills",
+  "displayName": "Factory Skills",
+  "version": "1.0.0",
+  "description": "Software factory skills for LIAP: factory-po-refine readies a Jira issue, factory-eng-implement builds and merges it, and factory-qa-verify verifies the merged work on UAT.",
+  "author": {
+    "name": "Team Skills maintainers"
+  },
+  "keywords": ["factory", "jira", "product-owner", "developer", "qa", "uat"]
+}

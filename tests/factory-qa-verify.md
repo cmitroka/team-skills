@@ -1,6 +1,6 @@
 # Manual test cases: factory-qa-verify
 
-Run these by hand in Cursor after installing the skill (from the `qa-skills` plugin in the team marketplace, or linked into `~/.cursor/skills/` with the install script). Use Jira test issues and a throwaway UAT build, not real stories. Record pass or fail and any wording that looks off in the PR that changes the skill.
+Run these by hand in Cursor after installing the skill (from the `factory-skills` plugin in the team marketplace, or linked into `~/.cursor/skills/` with the install script). Use Jira test issues and a throwaway UAT build, not real stories. Record pass or fail and any wording that looks off in the PR that changes the skill.
 
 Needs the Atlassian (Jira) MCP connected, access to the UAT build and environment, and browser automation (for example Playwright) for checks that can be automated.
 

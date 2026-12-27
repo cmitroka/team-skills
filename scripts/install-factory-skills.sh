@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Link the shared qa-skills into your user-level Cursor skills folder (~/.cursor/skills).
+# Link the shared factory-skills into your user-level Cursor skills folder (~/.cursor/skills).
 #
-# For every skill folder under plugins/qa-skills/skills/ in this repo, creates a symlink at
+# For every skill folder under plugins/factory-skills/skills/ in this repo, creates a symlink at
 # ~/.cursor/skills/<skill-name> that points to the skill folder in this repo. Nothing is copied,
 # so a "git pull" in team-skills updates the installed skills.
 #
@@ -11,9 +11,9 @@
 #     skips it. Pass --force to replace it.
 #
 # Usage:
-#   scripts/install-qa-skills.sh              # install or check
-#   scripts/install-qa-skills.sh --uninstall  # remove only links that point into qa-skills
-#   scripts/install-qa-skills.sh --force      # replace an existing real folder or other link
+#   scripts/install-factory-skills.sh              # install or check
+#   scripts/install-factory-skills.sh --uninstall  # remove only links that point into factory-skills
+#   scripts/install-factory-skills.sh --force      # replace an existing real folder or other link
 
 set -u
 
@@ -34,7 +34,7 @@ done
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 repo_root=$(cd "$script_dir/.." && pwd -P)
-skills_source="$repo_root/plugins/qa-skills/skills"
+skills_source="$repo_root/plugins/factory-skills/skills"
 target_root="$HOME/.cursor/skills"
 
 # Print the absolute, symlink-resolved path of an existing path.
@@ -93,7 +93,7 @@ if [ "$uninstall" -eq 1 ]; then
       echo "Removed link: $entry -> $t"
       removed=$((removed + 1))
     else
-      echo "Left alone (link not pointing into qa-skills): $entry -> $t"
+      echo "Left alone (link not pointing into factory-skills): $entry -> $t"
     fi
   done
   echo
