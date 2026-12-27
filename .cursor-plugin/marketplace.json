@@ -4,7 +4,7 @@
     "name": "Team Skills maintainers"
   },
   "metadata": {
-    "description": "Shared team skills for Cursor: dev-skills (jira-to-spec, implement-spec, open-pr) and qa-skills (factory-qa-verify). Mirrors .claude-plugin/marketplace.json."
+    "description": "Shared team skills for Cursor: dev-skills (jira-to-spec, implement-spec, open-pr) and factory-skills (factory-po-refine, factory-eng-implement, factory-qa-verify). Mirrors .claude-plugin/marketplace.json."
   },
   "plugins": [
     {
@@ -13,9 +13,9 @@
       "description": "Shared skills for developers, including jira-to-spec, which turns a Jira story into a spec file from the repo's spec template using Human AC word for word, implement-spec, which implements an approved spec test-first, and open-pr, which opens a PR for a finished story branch after the developer attests they reviewed, understand, and approve the code."
     },
     {
-      "name": "qa-skills",
-      "source": "./plugins/qa-skills",
-      "description": "Skills for QA, including factory-qa-verify, which builds an independent black-box test plan from the Jira acceptance criteria and PR summary, runs automated and guided checks against UAT, and records pass or fail evidence in Jira."
+      "name": "factory-skills",
+      "source": "./plugins/factory-skills",
+      "description": "Software factory skills for LIAP: factory-po-refine readies a Jira issue, factory-eng-implement builds and merges it, and factory-qa-verify verifies the merged work on UAT."
     }
   ]
 }
